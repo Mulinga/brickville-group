@@ -17,3 +17,10 @@
  .nav .brand-logo{width:175px!important;max-width:48vw!important;max-height:58px}
  .footer-brand .brand-logo{width:205px;max-height:none}
 }
+
+/* Full brand lockup including the complete two-line slogan */
+.nav{height:122px;min-height:122px}
+.nav .brand-logo{width:300px!important;max-width:30vw!important;max-height:108px!important;height:auto!important;object-fit:contain}
+.footer-brand .brand-logo{width:300px;max-height:none}
+@media(max-width:850px){.nav{height:100px;min-height:100px}.nav .brand-logo{width:245px!important;max-width:42vw!important;max-height:90px!important}}
+@media(max-width:560px){.nav{height:86px;min-height:86px}.nav .brand-logo{width:210px!important;max-width:54vw!important;max-height:76px!important}.footer-brand .brand-logo{width:250px}}
