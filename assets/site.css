@@ -29,3 +29,8 @@
 .enquiry .question-group>legend{float:left;width:100%;font:700 18px/1.3 Manrope,sans-serif;padding:16px 0 14px}
 .enquiry .question-group>legend+*{clear:both;margin-top:0}
 .form-error{color:#a3261b;font-size:13px;font-weight:600;margin:10px 0 0}
+.enquiry .outline{background:#fff;color:var(--ink);margin-top:10px}
+.enquiry .btn:disabled{opacity:.6;cursor:wait}
+.form-status{margin:14px 0 0;padding:12px 14px;background:#fff;border:1px solid var(--gold);font-size:14px;font-weight:600}
+.form-status.is-error{border-color:#a3261b;color:#a3261b}
+.trap{position:absolute;left:-9999px}

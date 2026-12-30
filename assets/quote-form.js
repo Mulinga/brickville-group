@@ -148,30 +148,69 @@
     boxes[preset.id].dispatchEvent(new Event('change', { bubbles: true }));
   }
 
-  form.addEventListener('submit', e => {
-    e.preventDefault();
+  const status = document.getElementById('form-status');
+  const submit = form.querySelector('[type=submit]');
+  const showStatus = (text, isError) => {
+    status.textContent = text;
+    status.classList.toggle('is-error', Boolean(isError));
+    status.hidden = false;
+  };
+
+  // Returns the enquiry, or null if a required answer is missing.
+  const read = () => {
+    if (!form.reportValidity()) return null;
     const data = new FormData(form);
     const chosen = data.getAll('service');
     if (!chosen.length) {
       error.hidden = false;
       picker.querySelector('input').focus();
-      return;
+      return null;
     }
     const get = name => (data.get(name) || '').trim();
-    const lines = ['Hello Brickville Group, I would like to request a quote.', '',
-      `Name: ${get('name')}`,
-      `Business: ${get('business') || 'Not provided'}`,
-      `Email: ${get('email') || 'Not provided'}`,
-      `Phone: ${get('phone')}`,
-      `Services: ${chosen.join(', ')}`];
+    const details = [];
     for (const service of SERVICES) {
       if (!chosen.includes(service.name)) continue;
       const answers = service.questions
         .map((question, i) => [question.q, data.getAll(`${service.id}-${i}`).map(v => v.trim()).filter(Boolean).join(', ')])
         .filter(([, answer]) => answer);
-      if (answers.length) lines.push('', `*${service.name}*`, ...answers.map(([q, a]) => `- ${q} ${a}`));
+      if (answers.length) details.push([`*${service.name}*`, ...answers.map(([q, a]) => `- ${q} ${a}`)].join('\n'));
     }
-    if (get('message')) lines.push('', `More details: ${get('message')}`);
-    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+    if (get('message')) details.push(`More details: ${get('message')}`);
+    return {
+      name: get('name'), business: get('business'), email: get('email'), phone: get('phone'),
+      website: get('website'), services: chosen.join(', '), details: details.join('\n\n')
+    };
+  };
+
+  // Main route: email, through send-quote.php
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const enquiry = read();
+    if (!enquiry) return;
+    submit.disabled = true;
+    showStatus('Sending your request...');
+    try {
+      const response = await fetch('send-quote.php', { method: 'POST', body: new URLSearchParams(enquiry) });
+      const result = await response.json();
+      if (!result.ok) { showStatus(result.message, true); return; }
+      form.reset();
+      groups.querySelectorAll('.question-group').forEach(g => { g.hidden = g.disabled = true; });
+      showStatus('Thank you. Your request has been sent and we will get back to you.' +
+        (enquiry.email ? ' We have also emailed you a confirmation.' : ''));
+    } catch {
+      showStatus('We could not send your request. Please try again, or use the WhatsApp button. Your answers are still here.', true);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  // Alternative route: WhatsApp, with the same details
+  document.getElementById('send-whatsapp').addEventListener('click', () => {
+    const q = read();
+    if (!q) return;
+    const text = ['Hello Brickville Group, I would like to request a quote.', '',
+      `Name: ${q.name}`, `Business: ${q.business || 'Not provided'}`, `Email: ${q.email || 'Not provided'}`,
+      `Phone: ${q.phone}`, `Services: ${q.services}`, ...(q.details ? ['', q.details] : [])].join('\n');
+    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   });
 })();
