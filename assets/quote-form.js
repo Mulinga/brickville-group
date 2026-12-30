@@ -182,6 +182,22 @@
     };
   };
 
+  // GitHub Pages cannot run PHP, so the github.io copy sends quotes by WhatsApp only
+  // and shows the Gmail address. The real domain is not affected.
+  const whatsappButton = document.getElementById('send-whatsapp');
+  if (location.hostname.endsWith('.github.io')) {
+    submit.hidden = true;
+    whatsappButton.textContent = 'Send request via WhatsApp ↗';
+    whatsappButton.classList.replace('outline', 'gold');
+    form.querySelector('small.note').textContent = 'This opens WhatsApp with your details filled in. Nothing is stored on this website. Please do not include passwords or PINs.';
+    form.querySelector('[name=email]').closest('label').querySelector('.hint').remove();
+    document.querySelectorAll('a[href^="mailto:"]').forEach(link => {
+      link.href = 'mailto:mulingafrancis@gmail.com';
+      link.textContent = 'mulingafrancis@gmail.com';
+    });
+    form.addEventListener('submit', e => { e.preventDefault(); e.stopImmediatePropagation(); whatsappButton.click(); });
+  }
+
   // Main route: email, through send-quote.php
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -205,7 +221,7 @@
   });
 
   // Alternative route: WhatsApp, with the same details
-  document.getElementById('send-whatsapp').addEventListener('click', () => {
+  whatsappButton.addEventListener('click', () => {
     const q = read();
     if (!q) return;
     const text = ['Hello Brickville Group, I would like to request a quote.', '',
